@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="گیم نت">
+<meta name="theme-color" content="#3b1466">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<title>حسابدار گیم نت</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@400;600;800&display=swap">
+<style>
+/* theme: neon sunset night (pink, orange, teal on deep purple); dark panels keep text readable */
+:root{--bg:#150826;--card:#231040;--field:#12061f;--fg:#fff6fb;--mute:#d9c4ee;--line:#6b478f;--pink:#ff5fa8;--orange:#ffb25c;--teal:#5ff0e0;--ink:#1c0730;--bad:#ffd36b;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:var(--fg);font:16px/1.8 Vazirmatn,Tahoma,"Segoe UI",sans-serif;background:var(--bg) linear-gradient(180deg,#3b1466 0,#7a1f6e 180px,#150826 480px) no-repeat}
+main{max-width:1000px;margin:auto;padding:20px 16px;display:grid;gap:16px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}
+header,.wide{grid-column:1/-1}
+header{text-align:center}
+h1,h2{font-family:Lalezar,Vazirmatn,Tahoma,sans-serif;font-weight:400}
+h1{margin:0;font-size:46px;line-height:1.4;color:#fff;text-shadow:0 3px 0 #b81e6c,0 0 24px #ff5fa8}
+header div{height:5px;width:220px;margin:6px auto 0;border-radius:3px;background:linear-gradient(90deg,var(--teal),var(--pink),var(--orange))}
+h2{margin:0 0 12px;font-size:25px;color:var(--orange)}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0;box-shadow:0 8px 24px #0006}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.full{grid-column:1/-1}
+label,.lbl{display:grid;gap:4px;color:var(--mute);font-size:14px;font-weight:600;align-content:start}
+input,select,button{font:inherit;color:var(--fg);background:var(--field);border:1px solid var(--line);border-radius:9px;padding:7px 10px;min-width:0;width:100%}
+option{background:var(--field);color:var(--fg)}
+button{cursor:pointer;width:auto;padding-inline:16px;font-weight:600}
+button:hover{border-color:var(--teal)}
+button:disabled{opacity:.5;cursor:default}
+button.main{width:100%;background:linear-gradient(90deg,#ff6fb0,#ffb25c);border:0;color:var(--ink);font-weight:800}
+.chips{display:grid;gap:6px;grid-template-columns:repeat(8,minmax(0,1fr))}
+.chips.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.chips button{padding:8px 0;width:100%;font-size:17px}
+.chips button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:var(--ink);font-weight:800}
+.badge{border:2px solid var(--pink);border-radius:9px;padding:5px;text-align:center;color:#fff;font-size:20px;font-weight:800;direction:ltr}
+.timebox{background:#341a5c;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.time{display:grid;direction:ltr;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.time input{height:56px;font-size:30px;font-weight:800;text-align:center;letter-spacing:3px;border:2px solid var(--teal);padding:0 8px}
+.time input::placeholder{font-size:16px;letter-spacing:0;font-weight:400;color:var(--mute);opacity:.8}
+.time button{height:56px}
+nav{display:flex;justify-content:center;gap:8px;margin-top:14px}
+nav button[aria-current=page]{background:var(--teal);border-color:var(--teal);color:var(--ink);font-weight:800}
+.stats{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:14px}
+.stats div{flex:1 1 220px;border:2px solid var(--pink);border-radius:12px;padding:12px;text-align:center}
+.stats strong{display:block;font-size:30px;color:var(--teal)}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 16px}dt{color:var(--mute)}dd{margin:0;text-align:left;font-weight:600}
+.total{border-top:2px dashed var(--line);margin-top:14px;padding-top:12px;text-align:center}
+.total strong{display:block;font-size:36px;font-weight:800;color:var(--teal)}
+.err{color:var(--bad);min-height:1.8em;margin:8px 0}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}
+th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:right}th{font-size:14px;color:var(--teal)}
+td input{min-width:90px}.note{color:var(--mute);font-size:14px;margin:0 0 10px}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}h1{font-size:36px}.chips{grid-template-columns:repeat(4,minmax(0,1fr))}}
+header{position:relative;padding-top:30px}
+.ico{display:inline-flex;align-items:center;justify-content:center;width:52px;height:46px;padding:0;color:var(--teal);border:2px solid var(--pink);box-shadow:0 0 12px #ff5fa866}
+.ico svg{width:26px;height:26px}
+.ico:hover{color:var(--orange)}
+.ico[aria-current=page]{color:var(--ink)}
+.gear{position:absolute;top:0;left:0;width:36px;height:36px;border-radius:50%}
+.gear svg{width:20px;height:20px}
+.resetRow{display:flex;justify-content:center}
+main{max-width:640px;grid-template-columns:minmax(0,1fr)}
+.share{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:8px;margin-top:10px;border:2px solid var(--pink);border-radius:10px;padding:4px 10px;font-size:14px}
+.share strong{font-size:17px;color:var(--orange)}
+.share span{color:var(--mute);font-size:13px;text-align:center}
+.share span:empty{display:none}
+.viewbtn{left:44px}
+.viewbtn span{display:inline-flex}
+html[data-view=desktop] .toLaptop,html:not([data-view=desktop]) .toPhone{display:none}
+@media(min-width:860px){
+html[data-view=desktop] body{font-size:17px}
+html[data-view=desktop] main{max-width:1180px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;padding:24px}
+html[data-view=desktop] .timebox{grid-column:auto}
+html[data-view=desktop] [data-page=calc]:nth-of-type(2){position:sticky;top:16px}
+html[data-view=desktop] .chips button{padding:12px 0;font-size:20px}
+html[data-view=desktop] .total strong{font-size:44px}
+html[data-view=desktop] h1{font-size:54px}
+html[data-view=desktop] .gear{width:42px;height:42px}
+html[data-view=desktop] .viewbtn{left:52px}
+}
+input,select{font-size:16px}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{touch-action:manipulation}
+</style>
+</head>
+<body>
+<main>
+<header><h1 dir="ltr">Game Center FIFA</h1><div></div>
+<nav><button type="button" data-tab="calc">محاسبه</button><button type="button" class="ico" data-tab="book" aria-label="دفتر" title="دفتر"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.5-5-2-9-1.5v14c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5v-14c-4-.5-7 0-9 1.5z"/><path d="M12 6v14"/></svg></button></nav>
+<button type="button" class="ico gear" data-tab="set" aria-label="تنظیمات" title="تنظیمات"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></button>
+<button type="button" class="ico gear viewbtn" id="viewBtn"><span class="toLaptop"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 20h20"/></svg></span><span class="toPhone"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span></button></header>
+<section data-page="calc">
+  <h2>مشخصات بازی</h2>
+  <div class="fields">
+    <div class="lbl full">شماره سیستم<div class="chips" id="sysBtns"></div></div>
+    <div class="lbl full">کنسول (خودکار)<div class="badge" id="console"></div></div>
+    <div class="lbl full timebox">ساعت شروع<div class="time"><input id="st" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" placeholder="مثلاً 1830" aria-label="ساعت شروع (چهار رقم)"><button type="button" data-now="s">الان</button></div></div>
+    <div class="lbl full timebox">ساعت پایان<div class="time"><input id="et" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" placeholder="مثلاً 1830" aria-label="ساعت پایان (چهار رقم)"><button type="button" data-now="e">الان</button></div></div>
+    <div class="full resetRow"><button type="button" class="ico" id="resetTime" aria-label="ریست ساعت شروع و پایان" title="ریست ساعت‌ها"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 3.5v4.2h4.2"/></svg></button></div>
+    <div class="lbl full">تعداد نفرات<div class="chips four" id="playerBtns"></div></div>
+    <label>تعداد نوشابه<select id="soda"></select></label>
+    <label>تعداد کلوچه<select id="cake"></select></label>
+    
+  </div>
+</section>
+<section data-page="calc">
+  <h2>صورتحساب</h2>
+  <dl>
+    <dt>سیستم</dt><dd id="oSys"></dd>
+    <dt>مدت بازی</dt><dd id="oDur"></dd>
+    <dt>نرخ هر ساعت</dt><dd id="oRate"></dd>
+    <dt>هزینه بازی</dt><dd id="oPlay"></dd>
+    <dt>نوشابه</dt><dd id="oSoda"></dd>
+    <dt>کلوچه</dt><dd id="oCake"></dd>
+    
+  </dl>
+  <div class="total">مبلغ قابل پرداخت<strong id="oTotal"></strong></div>
+  <div class="share">دنگ هر نفر<strong id="oShare"></strong><span id="oShareNote"></span></div>
+  <p class="err" id="err" role="alert"></p>
+  <button class="main" id="save">ثبت در دفتر</button>
+</section>
+<section class="wide" data-page="book" hidden>
+  <h2>دفتر حساب</h2>
+  <div class="stats">
+    <div>جمع کل دریافتی<strong id="sumAll"></strong></div>
+    <div>دریافتی امروز<strong id="sumToday"></strong></div>
+  </div>
+  <div class="scroll"><table><thead><tr><th>تاریخ</th><th>سیستم</th><th>کنسول</th><th>نفرات</th><th>شروع</th><th>پایان</th><th>نوشابه</th><th>کلوچه</th><th>مبلغ (تومان)</th><th></th></tr></thead><tbody id="log"></tbody></table></div>
+  <div class="actions"><button id="csv">خروجی اکسل (CSV)</button></div>
+</section>
+<section class="wide" data-page="set" hidden>
+  <h2>تنظیمات نرخ‌ها (تومان)</h2>
+  <p class="note">نرخ بازی برای یک ساعت و مبلغ کل سیستم است. کمتر از یک ساعت، یک ساعت کامل حساب می‌شود. بعد از تغییر، دکمه «ذخیره تغییرات» را بزنید.</p>
+  <div class="scroll"><table><thead><tr><th>کنسول</th><th>1 نفره</th><th>2 نفره</th><th>3 نفره</th><th>4 نفره</th></tr></thead><tbody id="rates"></tbody></table></div>
+  <div class="fields" style="margin-top:14px">
+    <label>قیمت هر نوشابه<input id="pSoda" inputmode="numeric"></label>
+    <label>قیمت هر کلوچه<input id="pCake" inputmode="numeric"></label>
+  </div>
+  <p class="err" id="setMsg" role="status"></p>
+  <div class="actions"><button type="button" class="main" id="saveCfg">ذخیره تغییرات</button><button type="button" id="cancelCfg">لغو تغییرات</button></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+// ارقام فارسی و عربی و جداکننده‌ها پذیرفته می‌شوند
+const num=v=>Number(String(v).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776).replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[^\d]/g,''))||0;
+const fmt=n=>n.toLocaleString('en-US');
+const today=()=>new Date().toLocaleDateString('fa-IR-u-nu-latn');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const toMin=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
+
+function calc({start,end,rate,min,round,extra}){
+  let dur=toMin(end)-toMin(start);
+  if(dur<0)dur+=1440;               // بازی از نیمه‌شب رد شده
+  const billed=Math.max(dur,min);
+  let play=billed*rate/60;
+  play=round>0?Math.ceil(play/round-1e-9)*round:Math.ceil(play);
+  return{dur,billed,play,total:round>0?Math.ceil((play+extra)/round-1e-9)*round:play+extra};
+}
+
+function load(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
+
+const SYS={1:'PS4',2:'PS4',3:'PS4',4:'PS5',5:'PS5',6:'PS4',7:'PS4',8:'PS4'};
+const MIN=60, ROUND=10000;
+let cfg=load('gn_cfg2',{rates:{PS4:[60000,80000,100000,120000],PS5:[200000,220000,240000,260000]},pSoda:50000,pCake:60000});
+let log=load('gn_log2',[]), bill=null, sys=1, players=1;
+const digitsOf=v=>String(v).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776).replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/\D/g,'').slice(0,4);
+function fmtTime(el){const d=digitsOf(el.value);el.value=d.length>2?d.slice(0,2)+':'+d.slice(2):d}
+// فقط چهار رقم کامل و معتبر (مثل 0930) قبول می‌شود؛ در غیر این صورت ''
+function time(k){const d=digitsOf($(k+'t').value);if(d.length!==4)return'';const h=+d.slice(0,2),m=+d.slice(2);return h<24&&m<60?d.slice(0,2)+':'+d.slice(2):''}
+
+function drawChips(){
+  const make=(id,n,sel,key)=>$(id).innerHTML=Array.from({length:n},(_,i)=>`<button type="button" data-${key}="${i+1}" aria-pressed="${sel===i+1}">${i+1}</button>`).join('');
+  make('sysBtns',8,sys,'sys');make('playerBtns',4,players,'pl');
+}
+function drawRates(){
+  $('rates').innerHTML=Object.entries(cfg.rates).map(([c,r])=>`<tr><td dir="ltr">${c}</td>${r.map((v,j)=>`<td><input data-c="${c}" data-j="${j}" value="${v}" inputmode="numeric" aria-label="${c} ${j+1} نفره"></td>`).join('')}</tr>`).join('');
+  $('pSoda').value=cfg.pSoda;$('pCake').value=cfg.pCake;
+}
+function update(){
+  const c=SYS[sys], s=time('s'), e=time('e'), rate=cfg.rates[c][players-1];
+  const soda=+$('soda').value, cake=+$('cake').value;
+  const extra=soda*cfg.pSoda+cake*cfg.pCake;
+  let msg='';
+  const bad=k=>{const d=digitsOf($(k+'t').value);return d.length>0&&!time(k)};
+  if(bad('s')||bad('e'))msg='ساعت را چهار رقمی وارد کنید (مثلاً 0930 یا 1830). ساعت تا 23 و دقیقه تا 59.';
+  else if(!s||!e)msg='ساعت شروع و پایان را وارد کنید.';
+  else if(s===e)msg='ساعت شروع و پایان یکسان است.';
+  else if(!rate)msg='برای این حالت نرخی ثبت نشده است.';
+  $('err').textContent=msg;$('save').disabled=!!msg;
+  const r=msg?null:calc({start:s,end:e,rate,min:MIN,round:ROUND,extra});
+  const money=n=>fmt(n)+' تومان';
+  $('console').textContent=c;
+  $('oSys').textContent=`${sys} (${c}) - ${players} نفره`;
+  $('oDur').textContent=r?`${Math.floor(r.dur/60)} ساعت و ${r.dur%60} دقیقه`+(r.billed>r.dur?' (حساب: 1 ساعت)':''):'—';
+  $('oRate').textContent=money(rate);
+  $('oPlay').textContent=r?money(r.play):'—';
+  $('oSoda').textContent=`${soda} عدد: ${money(soda*cfg.pSoda)}`;
+  $('oCake').textContent=`${cake} عدد: ${money(cake*cfg.pCake)}`;
+  $('oTotal').textContent=r?money(r.total):'—';
+  const share=r?r.total/players:0;
+  $('oShare').textContent=r?share.toLocaleString('en-US',{maximumFractionDigits:2})+' تومان':'—';
+  $('oShareNote').textContent=r?`${players} نفر`:'';
+  bill=r&&{date:today(),sys,console:c,players,start:s,end:e,soda,cake,total:r.total};
+}
+function drawLog(){
+  $('log').innerHTML=log.map((b,i)=>`<tr>${[b.date,b.sys,b.console,b.players,b.start,b.end,b.soda,b.cake,fmt(b.total)].map(x=>`<td>${esc(x)}</td>`).join('')}<td><button data-rm="${i}">حذف</button></td></tr>`).join('')||'<tr><td colspan="10">هنوز حسابی ثبت نشده است.</td></tr>';
+  const sum=a=>`${fmt(a.reduce((x,b)=>x+b.total,0))} تومان (${a.length} حساب)`;
+  $('sumAll').textContent=sum(log);$('sumToday').textContent=sum(log.filter(b=>b.date===today()));
+}
+
+['soda','cake'].forEach(id=>$(id).innerHTML=Array.from({length:11},(_,i)=>`<option>${i}</option>`).join(''));
+function onChange(e){
+  const t=e.target;
+  if(t.id==='st'||t.id==='et')fmtTime(t);
+  if(t.id==='st'&&e.type==='input'&&time('s')){$('et').focus();$('et').select()}
+  if(t.dataset.c||t.id==='pSoda'||t.id==='pCake'){$('setMsg').textContent='تغییرات هنوز ذخیره نشده است.';return}
+  update();
+}
+document.addEventListener('input',onChange);
+document.addEventListener('change',onChange);
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  const d=t.dataset;
+  if(d.tab)show(d.tab);
+  if(t.id==='viewBtn')setView(document.documentElement.dataset.view==='desktop'?'mobile':'desktop',true);
+  if(t.id==='resetTime'){['st','et'].forEach(i=>$(i).value='');update()}
+  if(t.id==='saveCfg'){
+    const inputs=[...document.querySelectorAll('[data-c]'),$('pSoda'),$('pCake')];
+    if(inputs.some(i=>!num(i.value))){$('setMsg').textContent='همه قیمت‌ها باید عددی بزرگ‌تر از صفر باشند.';return}
+    document.querySelectorAll('[data-c]').forEach(i=>cfg.rates[i.dataset.c][i.dataset.j]=num(i.value));
+    cfg.pSoda=num($('pSoda').value);cfg.pCake=num($('pCake').value);
+    const ok=store('gn_cfg2',cfg);drawRates();update();
+    $('setMsg').textContent=ok?'تغییرات ذخیره شد.':'ذخیره‌سازی در این مرورگر ممکن نیست.';
+  }
+  if(t.id==='cancelCfg'){drawRates();$('setMsg').textContent=''}
+  if(d.sys){sys=+d.sys;drawChips();update()}
+  if(d.pl){players=+d.pl;drawChips();update()}
+  if(d.now){$(d.now+'t').value=new Date().toTimeString().slice(0,5);update()}
+  if(d.rm!==undefined&&confirm('این حساب حذف شود؟')){log.splice(d.rm,1);store('gn_log2',log);drawLog()}
+  if(t.id==='save'&&bill){
+    log.unshift(bill);const ok=store('gn_log2',log);drawLog();
+    ['st','et'].forEach(i=>$(i).value='');$('soda').value=$('cake').value=0;update();
+    $('err').textContent=ok?'حساب در دفتر ثبت شد.':'ذخیره‌سازی در این مرورگر ممکن نیست.';
+  }
+  if(t.id==='csv'){
+    const rows=[['تاریخ','سیستم','کنسول','نفرات','شروع','پایان','نوشابه','کلوچه','مبلغ'],...log.map(b=>[b.date,b.sys,b.console,b.players,b.start,b.end,b.soda,b.cake,b.total])];
+    const text=rows.map(r=>r.map(x=>{let s=String(x);if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'}).join(',')).join('\r\n');
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/csv'}));a.download='gamenet.csv';a.click();
+  }
+});
+function show(name){
+  document.querySelectorAll('[data-page]').forEach(x=>x.hidden=x.dataset.page!==name);
+  document.querySelectorAll('[data-tab]').forEach(x=>x.dataset.tab===name?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
+  if(name==='set'){drawRates();$('setMsg').textContent=''}
+  if(name==='book')drawLog();
+}
+function setView(v,save){
+  document.documentElement.dataset.view=v;
+  const b=$('viewBtn'),t=v==='desktop'?'نسخه موبایل':'نسخه لپ‌تاپ';
+  b.title=t;b.setAttribute('aria-label',t);
+  if(save)try{localStorage.setItem('gn_view',v)}catch{}
+}
+let v0=null;try{v0=localStorage.getItem('gn_view')}catch{}
+setView(v0==='desktop'||v0==='mobile'?v0:(innerWidth>=900?'desktop':'mobile'));
+drawChips();drawRates();drawLog();update();show('calc');
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body>
+</html>
